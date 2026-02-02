@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Exercise Split Selector</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: #555;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #4f46e5;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #4338ca;
+    }
+
+    .output {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f0f4ff;
+      border-radius: 10px;
+    }
+
+    .warning {
+      color: #b45309;
+      margin-top: 10px;
+    }
+
+    .recommendation {
+      color: #065f46;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Exercise Split Selector</h1>
+    <p class="subtitle">Generate a personalized workout split using training science logic</p>
+
+    <div class="form-group">
+      <label>Primary Goal</label>
+      <select id="goal">
+        <option value="strength">Strength</option>
+        <option value="hypertrophy">Muscle Growth</option>
+        <option value="fatloss">Fat Loss</option>
+        <option value="general">General Fitness</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Training Days Per Week</label>
+      <input type="number" id="days" min="2" max="7" value="4" />
+    </div>
+
+    <div class="form-group">
+      <label>Workout Length (minutes)</label>
+      <input type="number" id="length" min="20" max="120" value="60" />
+    </div>
+
+    <button onclick="generateSplit()">Generate Program</button>
+
+    <div id="output" class="output" style="display:none"></div>
+  </div>
+
+<script>
+function generateSplit() {
+  const goal = document.getElementById("goal").value;
+  const days = parseInt(document.getElementById("days").value);
+  const length = parseInt(document.getElementById("length").value);
+  const output = document.getElementById("output");
+
+  let split = "";
+  let feedback = [];
+
+  // --- Algorithmic Logic ---
+
+  if (days <= 2) {
+    split = "Full Body (each session)";
+  } else if (days === 3) {
+    split = "Upper / Lower / Full Body";
+  } else if (days === 4) {
+    split = "Upper / Lower Split";
+  } else if (days === 5) {
+    split = "Push / Pull / Legs + Upper/Lower";
+  } else {
+    split = "Push / Pull / Legs (PPL)";
+  }
+
+  // Goal-based adjustments
+  if (goal === "strength" && days >= 4) {
+    split += " with emphasis on compound lifts";
+  }
+
+  if (goal === "hypertrophy" && days >= 5) {
+    split += " with higher weekly volume per muscle";
+  }
+
+  if (goal === "fatloss") {
+    split += " combined with conditioning or cardio finishers";
+  }
+
+  // --- Suboptimal Input Detection ---
+
+  if (length < 30) {
+    feedback.push("Workout duration is very short — consider increasing to 45–60 minutes for better stimulus.");
+  }
+
+  if (goal === "hypertrophy" && days < 4) {
+    feedback.push("Muscle growth is optimized with at least 4 training days per week.");
+  }
+
+  if (goal === "strength" && days > 5) {
+    feedback.push("Too many training days may reduce recovery for maximal strength.");
+  }
+
+  if (days >= 6 && length > 90) {
+    feedback.push("High frequency plus long sessions may increase fatigue and injury risk.");
+  }
+
+  // --- Output ---
+
+  output.style.display = "block";
+  output.innerHTML = `
+    <h3>Recommended Training Split</h3>
+    <p><strong>${split}</strong></p>
+
+    <h3>Program Insights</h3>
+    ${feedback.length === 0 
+      ? '<p class="recommendation">Your inputs are well-optimized for your goal.</p>'
+      : feedback.map(f => `<p class="warning">⚠ ${f}</p>`).join("")
+    }
+
+    <h3>Why This Works</h3>
+    <p>
+      The algorithm balances training frequency, recovery, and session length to
+      maximize adaptation while minimizing fatigue. Adjusting volume and split
+      structure improves long-term consistency and results.
+    </p>
+  `;
+}
+</script>
+
+</body>
+</html>
